@@ -27,11 +27,15 @@ Describe lsp#internal#document_formatting
     Before each
         enew!
         call setline(1, 'old user work')
-        execute 'file' fnameescape(tempname() . '-format.txt')
+        let s:tmpfile = tempname() . '-format.txt'
+        call writefile([], s:tmpfile)
+        let s:tmpfile = fnamemodify(s:tmpfile, ':p')
+        execute 'file' fnameescape(s:tmpfile)
     End
 
     After each
         %bwipeout!
+        call delete(s:tmpfile)
     End
 
     It ignores a reply when the buffer changed after the request
