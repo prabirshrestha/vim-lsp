@@ -16,6 +16,13 @@ function! lsp#internal#diagnostics#movement#_next_warning(...) abort
     call s:next_diagnostic(l:diagnostics, l:options)
 endfunction
 
+function! lsp#internal#diagnostics#movement#_next_hint(...) abort
+    let l:diagnostics = filter(s:get_all_buffer_diagnostics(),
+        \ {_, diagnostic -> s:severity_of(diagnostic) ==# 4 })
+    let l:options = lsp#utils#parse_command_options(a:000)
+    call s:next_diagnostic(l:diagnostics, l:options)
+endfunction
+
 function! lsp#internal#diagnostics#movement#_next_diagnostics(...) abort
     let l:options = lsp#utils#parse_command_options(a:000)
     call s:next_diagnostic(s:get_all_buffer_diagnostics(), l:options)
@@ -81,6 +88,13 @@ function! lsp#internal#diagnostics#movement#_previous_warning(...) abort
     let l:options = lsp#utils#parse_command_options(a:000)
     let l:diagnostics = filter(s:get_all_buffer_diagnostics(),
         \ {_, diagnostic -> s:severity_of(diagnostic) ==# 2 })
+    call s:previous_diagnostic(l:diagnostics, l:options)
+endfunction
+
+function! lsp#internal#diagnostics#movement#_previous_hint(...) abort
+    let l:options = lsp#utils#parse_command_options(a:000)
+    let l:diagnostics = filter(s:get_all_buffer_diagnostics(),
+        \ {_, diagnostic -> s:severity_of(diagnostic) ==# 4 })
     call s:previous_diagnostic(l:diagnostics, l:options)
 endfunction
 

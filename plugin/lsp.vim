@@ -131,6 +131,8 @@ command! -nargs=* LspNextError call lsp#internal#diagnostics#movement#_next_erro
 command! -nargs=* LspPreviousError call lsp#internal#diagnostics#movement#_previous_error(<f-args>)
 command! -nargs=* LspNextWarning call lsp#internal#diagnostics#movement#_next_warning(<f-args>)
 command! -nargs=* LspPreviousWarning call lsp#internal#diagnostics#movement#_previous_warning(<f-args>)
+command! -nargs=* LspNextHint call lsp#internal#diagnostics#movement#_next_hint(<f-args>)
+command! -nargs=* LspPreviousHint call lsp#internal#diagnostics#movement#_previous_hint(<f-args>)
 command! -nargs=* LspNextDiagnostic call lsp#internal#diagnostics#movement#_next_diagnostics(<f-args>)
 command! -nargs=* LspPreviousDiagnostic call lsp#internal#diagnostics#movement#_previous_diagnostics(<f-args>)
 command! LspReferences call lsp#ui#vim#references({})
@@ -194,6 +196,10 @@ nnoremap <silent> <plug>(lsp-next-warning) :<c-u>call lsp#internal#diagnostics#m
 nnoremap <silent> <plug>(lsp-next-warning-nowrap) :<c-u>call lsp#internal#diagnostics#movement#_next_warning("-wrap=0")<cr>
 nnoremap <silent> <plug>(lsp-previous-warning) :<c-u>call lsp#internal#diagnostics#movement#_previous_warning()<cr>
 nnoremap <silent> <plug>(lsp-previous-warning-nowrap) :<c-u>call lsp#internal#diagnostics#movement#_previous_warning("-wrap=0")<cr>
+nnoremap <silent> <plug>(lsp-next-hint) :<c-u>call lsp#internal#diagnostics#movement#_next_hint()<cr>
+nnoremap <silent> <plug>(lsp-next-hint-nowrap) :<c-u>call lsp#internal#diagnostics#movement#_next_hint("-wrap=0")<cr>
+nnoremap <silent> <plug>(lsp-previous-hint) :<c-u>call lsp#internal#diagnostics#movement#_previous_hint()<cr>
+nnoremap <silent> <plug>(lsp-previous-hint-nowrap) :<c-u>call lsp#internal#diagnostics#movement#_previous_hint("-wrap=0")<cr>
 nnoremap <silent> <plug>(lsp-next-diagnostic) :<c-u>call lsp#internal#diagnostics#movement#_next_diagnostics()<cr>
 nnoremap <silent> <plug>(lsp-next-diagnostic-nowrap) :<c-u>call lsp#internal#diagnostics#movement#_next_diagnostics("-wrap=0")<cr>
 nnoremap <silent> <plug>(lsp-previous-diagnostic) :<c-u>call lsp#internal#diagnostics#movement#_previous_diagnostics()<cr>
