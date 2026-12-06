@@ -140,6 +140,7 @@ CONTENTS                                                  *vim-lsp-contents*
       LspHover                              |:LspHover|
       LspNextDiagnostic                     |:LspNextDiagnostic|
       LspNextError                          |:LspNextError|
+      LspNextHint                           |:LspNextHint|
       LspNextReference                      |:LspNextReference|
       LspNextWarning                        |:LspNextWarning|
       LspPeekDeclaration                    |:LspPeekDeclaration|
@@ -148,6 +149,7 @@ CONTENTS                                                  *vim-lsp-contents*
       LspPeekTypeDefinition                 |:LspPeekTypeDefinition|
       LspPreviousDiagnostic                 |:LspPreviousDiagnostic|
       LspPreviousError                      |:LspPreviousError|
+      LspPreviousHint                       |:LspPreviousHint|
       LspPreviousReference                  |:LspPreviousReference|
       LspPreviousWarning                    |:LspPreviousWarning|
       LspImplementation                     |:LspImplementation|
@@ -1906,6 +1908,11 @@ LspNextError [-wrap=0]                                 *:LspNextError*
 Jump to Next err diagnostics
 With '-wrap=0', stop wrapping around the end of file.
 
+LspNextHint [-wrap=0]                                   *:LspNextHint*
+
+Jump to Next hint diagnostics
+With '-wrap=0', stop wrapping around the end of file.
+
 LspNextReference                                         *:LspNextReference*
 
 Jump to the next reference of the symbol under cursor.
@@ -1951,6 +1958,11 @@ With '-wrap=0', stop wrapping around the top of file.
 LspPreviousError [-wrap=0]                         *:LspPreviousError*
 
 Jump to Previous err diagnostics
+With '-wrap=0', stop wrapping around the top of file.
+
+LspPreviousHint [-wrap=0]                           *:LspPreviousHint*
+
+Jump to Previous hint diagnostics
 With '-wrap=0', stop wrapping around the top of file.
 
 LspPreviousReference                                 *:LspPreviousReference*
@@ -2137,6 +2149,8 @@ Available plug mappings are following:
   nnoremap <plug>(lsp-next-diagnostic-nowrap)
   nnoremap <plug>(lsp-next-error)
   nnoremap <plug>(lsp-next-error-nowrap)
+  nnoremap <plug>(lsp-next-hint)
+  nnoremap <plug>(lsp-next-hint-nowrap)
   nnoremap <plug>(lsp-next-reference)
   nnoremap <plug>(lsp-next-warning)
   nnoremap <plug>(lsp-next-warning-nowrap)
@@ -2146,6 +2160,8 @@ Available plug mappings are following:
   nnoremap <plug>(lsp-previous-diagnostic-nowrap)
   nnoremap <plug>(lsp-previous-error)
   nnoremap <plug>(lsp-previous-error-nowrap)
+  nnoremap <plug>(lsp-previous-hint)
+  nnoremap <plug>(lsp-previous-hint-nowrap)
   nnoremap <plug>(lsp-previous-reference)
   nnoremap <plug>(lsp-previous-warning)
   nnoremap <plug>(lsp-previous-warning-nowrap)
