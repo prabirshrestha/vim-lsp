@@ -1,0 +1,59 @@
+Describe lsp#internal#document_formatting
+    Before all
+        let s:scope = themis#helper('scope')
+        runtime autoload/lsp/internal/document_formatting.vim
+        runtime autoload/lsp/internal/document_range_formatting.vim
+        let s:file = tempname() . '-format.txt'
+        call writefile(['old user work'], s:file)
+        let s:file = fnamemodify(s:file, ':p')
+    End
+
+    After all
+        %bwipeout!
+        call delete(s:file)
+    End
+
+    It applies formatting only to the original, unchanged buffer
+        for l:kind in ['document_formatting', 'document_range_formatting']
+            let l:funcs = s:scope.funcs('autoload/lsp/internal/' . l:kind . '.vim')
+            for l:change in ['unchanged', 'save', 'edit', 'unload', 'rename', 'BufEnter']
+                %bwipeout!
+                execute 'edit' fnameescape(s:file)
+                let l:ctx = {'bufnr': bufnr('%'), 'lines': getline(1, '$')}
+                let l:edit = {'newText': 'FORMATTED', 'range': {
+                    \ 'start': {'line': 0, 'character': 0}, 'end': {'line': 0, 'character': 3}}}
+                let l:reply = {'response': {'result': [l:edit]},
+                    \ 'request': {'params': {'textDocument': lsp#get_text_document_identifier()}}}
+
+                if l:change ==# 'save'
+                    setlocal modified
+                    silent write!
+                elseif l:change ==# 'edit'
+                    call setline(1, 'new user work')
+                elseif l:change ==# 'unload'
+                    enew
+                    execute 'bunload!' l:ctx.bufnr
+                elseif l:change ==# 'rename'
+                    execute 'file' fnameescape(s:file . '-renamed')
+                    execute 'hide edit' fnameescape(s:file)
+                    call setline(1, 'replacement file')
+                elseif l:change ==# 'BufEnter'
+                    autocmd BufEnter <buffer> call setline(1, 'BufEnter user work')
+                    hide enew
+                    call setline(1, 'unnamed user work')
+                endif
+
+                let l:case = l:kind . ' ' . l:change
+                let l:current = bufnr('%')
+                let l:apply = l:change ==# 'unchanged' || l:change ==# 'save'
+                let l:expected = l:apply ? 'FORMATTED user work' : getline(1)
+                let l:target = l:change ==# 'BufEnter' ? ['BufEnter user work'] : getbufline(l:ctx.bufnr, 1)
+                call l:funcs.format_next(l:reply, l:ctx)
+                Assert Equals(bufnr('%'), l:current, l:case)
+                Assert Equals(getline(1), l:expected, l:case)
+                Assert Equals(getbufline(l:ctx.bufnr, 1), l:apply ? [l:expected] : l:target, l:case)
+                Assert Match(execute('call l:funcs.format_complete(l:ctx)'), l:apply ? 'complete' : 'skipped', l:case)
+            endfor
+        endfor
+    End
+End
