@@ -16,14 +16,45 @@ function! lsp#utils#text_edit#apply_text_edits(uri, text_edits) abort
     let l:cursor_position = lsp#get_position()
 
     call s:_switch(l:target_bufname)
-    for l:text_edit in s:_normalize(a:text_edits)
-        call s:_apply(bufnr(l:target_bufname), l:text_edit, l:cursor_position)
-    endfor
+    call s:apply_edits(bufnr(l:target_bufname), a:text_edits, l:cursor_position)
     call s:_switch(l:current_bufname)
 
     if bufnr(l:current_bufname) == bufnr(l:target_bufname)
         call cursor(lsp#utils#position#lsp_to_vim('%', l:cursor_position))
     endif
+endfunction
+
+function! s:apply_edits(bufnr, edits, position) abort
+    for l:edit in s:_normalize(a:edits)
+        call s:_apply(a:bufnr, l:edit, a:position)
+    endfor
+endfunction
+
+function! s:matches_snapshot(uri, ctx) abort
+    return bufloaded(a:ctx.bufnr) && lsp#utils#get_buffer_uri(a:ctx.bufnr) ==# a:uri
+        \ && getbufline(a:ctx.bufnr, 1, '$') ==# a:ctx.lines
+endfunction
+
+function! lsp#utils#text_edit#apply_formatting(uri, edits, ctx) abort
+    if !s:matches_snapshot(a:uri, a:ctx) | return 0 | endif
+    let l:current = bufnr('%')
+    try
+        if l:current != a:ctx.bufnr
+            execute 'keepalt keepjumps hide buffer' a:ctx.bufnr
+            " BufEnter can edit the target or switch to another buffer.
+            if bufnr('%') != a:ctx.bufnr || !s:matches_snapshot(a:uri, a:ctx)
+                return 0
+            endif
+        endif
+        let l:position = lsp#get_position()
+        call s:apply_edits(a:ctx.bufnr, a:edits, l:position)
+        call cursor(lsp#utils#position#lsp_to_vim('%', l:position))
+        return 1
+    finally
+        if bufnr('%') != l:current && bufexists(l:current)
+            execute 'keepalt keepjumps hide buffer' l:current
+        endif
+    endtry
 endfunction
 
 " @summary Use this to convert textedit to vim list that is compatible with

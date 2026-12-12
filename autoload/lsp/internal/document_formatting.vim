@@ -86,12 +86,8 @@ endfunction
 
 function! s:format_next(x, ctx) abort
     if lsp#client#is_error(a:x['response']) | return | endif
-    " the buffer changed while the server was formatting; its edits target stale text
-    if getbufline(a:ctx['bufnr'], 1, '$') !=# a:ctx['lines']
-        let a:ctx['skipped'] = 1
-        return
-    endif
-    call lsp#utils#text_edit#apply_text_edits(a:x['request']['params']['textDocument']['uri'], get(a:x['response'], 'result', ''))
+    let a:ctx['skipped'] = !lsp#utils#text_edit#apply_formatting(
+        \ a:x['request']['params']['textDocument']['uri'], get(a:x['response'], 'result', ''), a:ctx)
 endfunction
 
 function! s:format_error(e) abort
@@ -101,8 +97,7 @@ endfunction
 
 function! s:format_complete(ctx) abort
     if get(a:ctx, 'skipped', 0)
-        redraw | call lsp#utils#warning('Formatting Document skipped: buffer changed while formatting')
-        return
+        redraw | return lsp#utils#warning('Formatting Document skipped: buffer changed while formatting')
     endif
     redraw | echo 'Formatting Document complete'
 endfunction
