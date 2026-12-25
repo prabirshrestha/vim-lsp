@@ -303,6 +303,7 @@ endfunction
 function! s:on_text_document_did_open(...) abort
     let l:buf = a:0 > 0 ? a:1 : bufnr('%')
     if getbufvar(l:buf, '&buftype') ==# 'terminal' | return | endif
+    call s:forget_sent_content(l:buf)
     if getcmdwintype() !=# '' | return | endif
     call lsp#log('s:on_text_document_did_open()', l:buf, &filetype, getcwd(), lsp#utils#get_buffer_uri(l:buf))
 
@@ -313,6 +314,22 @@ function! s:on_text_document_did_open(...) abort
 
     for l:server_name in lsp#get_allowed_servers(l:buf)
         call s:ensure_flush(l:buf, l:server_name, function('s:fire_lsp_buffer_enabled', [l:server_name, l:buf]))
+    endfor
+endfunction
+
+" An open buffer can be read again from disk (:edit, :checktime). The changes
+" since the last didChange are unknown then, so make s:ensure_changed() send the
+" full text to the servers that have the buffer open.
+function! s:forget_sent_content(buf) abort
+    if has_key(s:file_content, a:buf)
+        call remove(s:file_content, a:buf)
+    endif
+    call lsp#internal#listener#reset(a:buf)
+    let l:path = lsp#utils#get_buffer_uri(a:buf)
+    for l:server in values(s:servers)
+        if has_key(l:server['buffers'], l:path)
+            let l:server['buffers'][l:path]['changed_tick'] = -1
+        endif
     endfor
 endfunction
 
