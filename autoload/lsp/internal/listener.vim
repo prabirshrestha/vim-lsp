@@ -22,6 +22,21 @@ function! lsp#internal#listener#start(buf) abort
         \ }
 endfunction
 
+" Forget the recorded changes and the caches when {buf} is read again from disk:
+" listeners are not called for that and changedtick can still be the old one.
+function! lsp#internal#listener#reset(buf) abort
+    if !has_key(s:buf_state, a:buf)
+        return
+    endif
+    call listener_flush(a:buf)
+    call extend(s:buf_state[a:buf], {
+        \ 'changes': [],
+        \ 'lsp_cache': {},
+        \ 'lines_cache': {},
+        \ 'diff_cache': {},
+        \ })
+endfunction
+
 function! lsp#internal#listener#stop(buf) abort
     if !has_key(s:buf_state, a:buf)
         return

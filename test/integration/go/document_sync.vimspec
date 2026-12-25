@@ -1,0 +1,40 @@
+Describe integration#go#document_sync
+    Before
+        %bwipeout!
+        if lsp#test#hasproject('go')
+            call lsp#test#openproject('go', {})
+        endif
+        let s:file = lsp#test#projectdir('go') . '/reload.go'
+    End
+
+    After
+        %bwipeout!
+        call delete(s:file)
+    End
+
+    After all
+        call lsp#test#closeproject('go')
+    End
+
+    It should send the new text when a buffer is reloaded from disk
+        if !lsp#test#hasproject('go')
+            Skip go project not supported
+        endif
+
+        call writefile(['package main', '', 'func one() {}'], s:file)
+        execute printf('keepalt keepjumps edit %s', s:file)
+        call execute('LspDocumentFormatSync')
+        Assert Equals(getline(1, '$'), ['package main', '', 'func one() {}'])
+
+        call writefile(['package main', '', '// new', '', 'func one()   {}', '', 'func two()   {}'], s:file)
+        edit
+        call execute('LspDocumentFormatSync')
+        Assert Equals(getline(1, '$'), ['package main', '', '// new', '', 'func one() {}', '', 'func two() {}'])
+
+        " Later changes have to start from the new text.
+        call append(0, '// first')
+        call append('$', ['', 'func three()   {}'])
+        call execute('LspDocumentFormatSync')
+        Assert Equals(getline(1, '$'), ['// first', 'package main', '', '// new', '', 'func one() {}', '', 'func two() {}', '', 'func three() {}'])
+    End
+End
