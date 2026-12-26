@@ -134,7 +134,7 @@ function! s:on_complete_done_after() abort
 
     if get(l:completion_item, 'insertTextFormat', 1) == 2
       " insert Snippet.
-      call lsp#utils#text_edit#apply_text_edits('%', [{ 'range': l:range, 'newText': '' }])
+      call lsp#utils#text_edit#_apply_codepoint_text_edits('%', [{ 'range': l:range, 'newText': '' }])
       call cursor(lsp#utils#position#lsp_to_vim('%', l:range['start']))
       if exists('g:lsp_snippet_expand') && len(g:lsp_snippet_expand) > 0
         call g:lsp_snippet_expand[0]({ 'snippet': l:text })
@@ -143,7 +143,7 @@ function! s:on_complete_done_after() abort
       endif
     else
       " apply TextEdit.
-      call lsp#utils#text_edit#apply_text_edits('%', [{ 'range': l:range, 'newText': l:text }])
+      call lsp#utils#text_edit#_apply_codepoint_text_edits('%', [{ 'range': l:range, 'newText': l:text }])
 
       " The VSCode always apply completion word as snippet.
       " It means we should place cursor to end of new inserted text as snippet does.
@@ -263,7 +263,7 @@ function! s:simple_expand_text(text) abort
     let l:offset = strchars(l:text)
   endif
 
-  call lsp#utils#text_edit#apply_text_edits(lsp#utils#get_buffer_uri(bufnr('%')), [{
+  call lsp#utils#text_edit#_apply_codepoint_text_edits(lsp#utils#get_buffer_uri(bufnr('%')), [{
         \   'range': {
         \     'start': l:pos,
         \     'end': l:pos

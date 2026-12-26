@@ -10,13 +10,34 @@ function! lsp#utils#text_edit#get_range(text_edit) abort
   return get(a:text_edit, 'range', v:null)
 endfunction
 
+" @summary Apply text edits sent by a server (characters are UTF-16 code units).
 function! lsp#utils#text_edit#apply_text_edits(uri, text_edits) abort
+    call s:apply_text_edits(a:uri, a:text_edits, v:true)
+endfunction
+
+" @summary Apply text edits built inside vim-lsp (characters are codepoints).
+function! lsp#utils#text_edit#_apply_codepoint_text_edits(uri, text_edits) abort
+    call s:apply_text_edits(a:uri, a:text_edits, v:false)
+endfunction
+
+function! s:apply_text_edits(uri, text_edits, is_utf16) abort
     let l:current_bufname = bufname('%')
     let l:target_bufname = lsp#utils#uri_to_path(a:uri)
     let l:cursor_position = lsp#get_position()
 
     call s:_switch(l:target_bufname)
-    for l:text_edit in s:_normalize(a:text_edits)
+    let l:text_edits = s:_normalize(a:text_edits)
+    if a:is_utf16
+        " Convert every range before the first edit changes the buffer.
+        call map(l:text_edits, { _, text_edit -> {
+            \   'range': {
+            \     'start': s:_to_codepoint(text_edit['range']['start']),
+            \     'end': s:_to_codepoint(text_edit['range']['end']),
+            \   },
+            \   'newText': text_edit['newText'],
+            \ } })
+    endif
+    for l:text_edit in l:text_edits
         call s:_apply(bufnr(l:target_bufname), l:text_edit, l:cursor_position)
     endfor
     call s:_switch(l:current_bufname)
@@ -87,6 +108,31 @@ function! s:lsp_text_edit_item_to_vim(uri, text_edit, cache) abort
         \ 'filename': l:path,
         \ 'text': l:text
         \ }, l:loc_range)
+endfunction
+
+"
+" _to_codepoint
+"
+" Convert the character of a position from UTF-16 code units to codepoints.
+" This does not use a regexp to find surrogate pairs, because it misses
+" combining characters such as variation selectors.
+"
+function! s:_to_codepoint(position) abort
+    let l:line = getline(a:position['line'] + 1)
+    if strlen(l:line) == strchars(l:line)
+        return a:position
+    endif
+
+    let l:rest = a:position['character']
+    let l:character = 0
+    let l:byte = 0
+    while l:rest > 0 && l:byte < strlen(l:line)
+        let l:nr = char2nr(strpart(l:line, l:byte, 4))
+        let l:rest -= l:nr > 0xFFFF ? 2 : 1
+        let l:byte += len(nr2char(l:nr))
+        let l:character += 1
+    endwhile
+    return { 'line': a:position['line'], 'character': l:character + max([l:rest, 0]) }
 endfunction
 
 "

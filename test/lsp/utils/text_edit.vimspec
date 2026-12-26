@@ -612,6 +612,64 @@ Describe lsp#utils#text_edit
             Assert Equals(l:buffer_text, ['package main', '', 'import java.util.ArrayList;', '', 'public class Main {}', ''])
         End
 
+        It should count surrogate pairs as two characters
+            call s:set_text(['😀 ab', "葛\U000E0100 ab"])
+
+            call lsp#utils#text_edit#apply_text_edits(
+                    \ expand('%'),
+                    \ [{
+                    \   'range': {
+                    \       'start': {
+                    \           'line': 0,
+                    \           'character': 3
+                    \       },
+                    \       'end': {
+                    \           'line': 0,
+                    \           'character': 4
+                    \       }
+                    \   },
+                    \   'newText': 'x'
+                    \ }, {
+                    \   'range': {
+                    \       'start': {
+                    \           'line': 1,
+                    \           'character': 4
+                    \       },
+                    \       'end': {
+                    \           'line': 1,
+                    \           'character': 5
+                    \       }
+                    \   },
+                    \   'newText': 'x'
+                    \ }])
+
+            let l:buffer_text = s:get_text()
+            Assert Equals(l:buffer_text, ['😀 xb', "葛\U000E0100 xb", ''])
+        End
+
+        It should apply edits built from codepoints
+            call s:set_text(['😀 ab'])
+
+            call lsp#utils#text_edit#_apply_codepoint_text_edits(
+                    \ expand('%'),
+                    \ [{
+                    \   'range': {
+                    \       'start': {
+                    \           'line': 0,
+                    \           'character': 3
+                    \       },
+                    \       'end': {
+                    \           'line': 0,
+                    \           'character': 3
+                    \       }
+                    \   },
+                    \   'newText': '_'
+                    \ }])
+
+            let l:buffer_text = s:get_text()
+            Assert Equals(l:buffer_text, ['😀 a_b', ''])
+        End
+
         It adds null
             let l:text = ['package main', '', 'import java.util.ArrayList;', '', 'public class Main {}']
             call s:set_text(l:text)
